@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_pokemon
+    description: Datos estandarizados de Pokemon.
+    columns:
+      - name: pokemon_id
+        data_tests: [unique, not_null]
+
+  - name: stg_orders
+    description: Pedidos de venta estandarizados.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_pokemon_details
+    description: Extraccion de atributos JSON de Pokemon.
+
+  - name: int_orders_profit
+    description: Calculo de ganancia bruta por pedido.
+
+  - name: obt_pokemon_complete
+    description: Tabla analitica con una fila por Pokemon.
+    columns:
+      - name: pokemon_id
+        data_tests: [unique, not_null]
+
+  - name: fct_daily_sales
+    description: Indicadores agregados de ventas por dia.
+    columns:
+      - name: order_date
+        data_tests: [unique, not_null]

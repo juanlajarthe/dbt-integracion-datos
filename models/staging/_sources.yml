@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: pokeapi
+    database: my_db
+    schema: main
+    tables:
+      - name: pokemon
+
+  - name: mysql
+    database: my_db
+    schema: main
+    tables:
+      - name: orders
+      - name: products
+      - name: order_items
+      - name: order_item_refunds
+      - name: website_sessions
+      - name: website_pageviews
