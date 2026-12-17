@@ -256,3 +256,111 @@ models:
 
       - name: total_gross_profit_usd
         description: Ganancia bruta diaria sin descontar reembolsos.
+
+
+  - name: stg_sessions
+    description: Sesiones web estandarizadas con atributos de marketing.
+    columns:
+      - name: website_session_id
+        description: Identificador único de la sesión web.
+        data_tests: [unique, not_null]
+      - name: device_type
+        description: Tipo de dispositivo utilizado.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['desktop', 'mobile']
+      - name: session_date
+        description: Fecha de la sesión.
+      - name: utm_source
+        description: Canal de adquisición.
+      - name: utm_campaign
+        description: Campaña de marketing.
+
+  - name: stg_order_items
+    description: Artículos vendidos enriquecidos con información del producto.
+    columns:
+      - name: order_item_id
+        description: Identificador único del artículo vendido.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: Identificador del pedido.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: product_id
+        description: Identificador del producto.
+      - name: revenue_usd
+        description: Ingreso bruto del artículo.
+      - name: gross_profit_usd
+        description: Ganancia bruta del artículo.
+
+  - name: obt_orders_enriched
+    description: Pedidos enriquecidos con atributos comerciales y de marketing.
+    columns:
+      - name: order_id
+        description: Identificador único del pedido.
+        data_tests: [unique, not_null]
+      - name: website_session_id
+        description: Sesión web asociada al pedido.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_sessions')
+                field: website_session_id
+      - name: order_tier
+        description: Clasificación del pedido según su valor.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['High Value', 'Medium Value', 'Low Value', 'Unknown']
+      - name: revenue_usd
+        description: Ingreso bruto del pedido.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+      - name: cost_usd
+        description: Costo del pedido.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+      - name: gross_profit_usd
+        description: Ganancia bruta antes de reembolsos.
+        data_tests: [not_null]
+
+  - name: fct_channel_performance
+    description: Rendimiento diario por canal, campaña y dispositivo.
+    columns:
+      - name: session_date
+        description: Fecha de la sesión web.
+      - name: utm_source
+        description: Canal de adquisición.
+      - name: sessions
+        description: Cantidad de sesiones web.
+      - name: converted_sessions
+        description: Sesiones que generaron al menos un pedido.
+      - name: conversion_rate
+        description: Porcentaje de sesiones convertidas.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+  - name: fct_product_performance
+    description: Rendimiento diario de productos por canal de adquisición.
+    columns:
+      - name: order_date
+        description: Fecha del pedido.
+      - name: product_id
+        description: Identificador del producto vendido.
+      - name: total_items
+        description: Cantidad de artículos vendidos.
+      - name: revenue_usd
+        description: Ingresos brutos por producto.
+      - name: gross_profit_usd
+        description: Ganancia bruta por producto.
