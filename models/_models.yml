@@ -1,32 +1,258 @@
+
 version: 2
 
 models:
   - name: stg_pokemon
-    description: Datos estandarizados de Pokemon.
+    description: Datos de Pokémon estandarizados desde PokeAPI.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
     columns:
       - name: pokemon_id
+        description: Identificador único del Pokémon.
         data_tests: [unique, not_null]
+
+      - name: pokemon_name
+        description: Nombre normalizado del Pokémon.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: '^[a-z0-9]+(-[a-z0-9]+)*$'
+
+      - name: height
+        description: Altura en decímetros.
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 1
+
+      - name: weight
+        description: Peso en hectogramos.
+
+      - name: base_experience
+        description: Experiencia base del Pokémon.
+
+      - name: types
+        description: Tipos almacenados como JSON.
+
+      - name: abilities
+        description: Habilidades almacenadas como JSON.
+
+      - name: stats
+        description: Estadísticas de combate almacenadas como JSON.
+
+      - name: loaded_at
+        description: Fecha y hora de extracción por Airbyte.
 
   - name: stg_orders
-    description: Pedidos de venta estandarizados.
+    description: Pedidos de comercio electrónico estandarizados.
     columns:
       - name: order_id
+        description: Identificador único del pedido.
         data_tests: [unique, not_null]
+
+      - name: user_id
+        description: Identificador del cliente.
+
+      - name: primary_product_id
+        description: Identificador del producto principal.
+        data_tests:
+          - relationships:
+              arguments:
+                to: source('mysql', 'products')
+                field: product_id
+
+      - name: website_session_id
+        description: Identificador de la sesión web.
+
+      - name: order_created_at
+        description: Fecha y hora de creación del pedido.
+        data_tests: [not_null]
+
+      - name: items_purchased
+        description: Cantidad de artículos comprados.
+
+      - name: revenue_usd
+        description: Importe del pedido en dólares.
+
+      - name: cost_usd
+        description: Costo de los productos vendidos en dólares.
+
+      - name: loaded_at
+        description: Fecha y hora de extracción por Airbyte.
 
   - name: int_pokemon_details
-    description: Extraccion de atributos JSON de Pokemon.
-
-  - name: int_orders_profit
-    description: Calculo de ganancia bruta por pedido.
-
-  - name: obt_pokemon_complete
-    description: Tabla analitica con una fila por Pokemon.
+    description: Descomposición y consolidación de los atributos JSON de Pokémon.
     columns:
       - name: pokemon_id
+        description: Identificador del Pokémon de origen.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_pokemon')
+                field: pokemon_id
+
+      - name: pokemon_name
+        description: Nombre del Pokémon.
+
+      - name: type_1_name
+        description: Tipo principal del Pokémon.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - normal
+                  - fighting
+                  - flying
+                  - poison
+                  - ground
+                  - rock
+                  - bug
+                  - ghost
+                  - steel
+                  - fire
+                  - water
+                  - grass
+                  - electric
+                  - psychic
+                  - ice
+                  - dragon
+                  - dark
+                  - fairy
+                  - stellar
+                  - unknown
+                  - shadow
+
+      - name: type_2_name
+        description: Tipo secundario, si existe.
+
+      - name: ability_1_name
+        description: Habilidad correspondiente al primer slot.
+
+      - name: ability_2_name
+        description: Habilidad correspondiente al segundo slot.
+
+      - name: ability_3_name
+        description: Habilidad correspondiente al tercer slot.
+
+  - name: int_orders_profit
+    description: Pedidos enriquecidos con fecha y ganancia bruta.
+    columns:
+      - name: order_id
+        description: Identificador del pedido.
+
+      - name: order_date
+        description: Fecha del pedido sin componente horario.
+
+      - name: revenue_usd
+        description: Ingreso bruto del pedido.
+
+      - name: cost_usd
+        description: Costo del pedido.
+
+      - name: gross_profit_usd
+        description: Diferencia entre ingresos y costos, sin descontar reembolsos.
+
+  - name: obt_pokemon_complete
+    description: Tabla analítica desnormalizada con una fila por Pokémon.
+    columns:
+      - name: pokemon_id
+        description: Clave primaria del Pokémon.
         data_tests: [unique, not_null]
 
+      - name: pokemon_name
+        description: Nombre del Pokémon.
+
+      - name: height
+        description: Altura en decímetros.
+
+      - name: weight
+        description: Peso en hectogramos.
+
+      - name: base_experience
+        description: Experiencia base.
+
+      - name: type_1_id
+        description: Identificador del tipo principal.
+
+      - name: type_2_id
+        description: Identificador del tipo secundario.
+
+      - name: type_1_name
+        description: Nombre del tipo principal.
+
+      - name: type_2_name
+        description: Nombre del tipo secundario.
+
+      - name: ability_1_id
+        description: Identificador de la habilidad del primer slot.
+
+      - name: ability_2_id
+        description: Identificador de la habilidad del segundo slot.
+
+      - name: ability_3_id
+        description: Identificador de la habilidad del tercer slot.
+
+      - name: ability_1_name
+        description: Nombre de la primera habilidad.
+
+      - name: ability_2_name
+        description: Nombre de la segunda habilidad.
+
+      - name: ability_3_name
+        description: Nombre de la tercera habilidad.
+
+      - name: ability_1_is_hidden
+        description: Indica si la primera habilidad es oculta.
+
+      - name: ability_2_is_hidden
+        description: Indica si la segunda habilidad es oculta.
+
+      - name: ability_3_is_hidden
+        description: Indica si la tercera habilidad es oculta.
+
+      - name: hp
+        description: Puntos de vida base.
+
+      - name: attack
+        description: Ataque base.
+
+      - name: defense
+        description: Defensa base.
+
+      - name: special_attack
+        description: Ataque especial base.
+
+      - name: special_defense
+        description: Defensa especial base.
+
+      - name: speed
+        description: Velocidad base.
+
   - name: fct_daily_sales
-    description: Indicadores agregados de ventas por dia.
+    description: Tabla de hechos con indicadores diarios de ventas.
     columns:
       - name: order_date
+        description: Fecha de agregación de las métricas.
         data_tests: [unique, not_null]
+
+      - name: total_orders
+        description: Cantidad de pedidos distintos.
+
+      - name: total_customers
+        description: Cantidad de clientes distintos.
+
+      - name: total_items
+        description: Cantidad total de artículos vendidos.
+
+      - name: total_revenue_usd
+        description: Ingresos brutos diarios en dólares.
+
+      - name: total_cost_usd
+        description: Costos diarios en dólares.
+
+      - name: total_gross_profit_usd
+        description: Ganancia bruta diaria sin descontar reembolsos.

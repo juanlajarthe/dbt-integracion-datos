@@ -21,6 +21,7 @@ Se utiliza Python 3.11 y el adaptador dbt-duckdb.
 
 ```bash
 pip install -r requirements.txt
+dbt deps
 ```
 
 ## Configuración
@@ -56,10 +57,24 @@ dbt docs generate
 dbt docs serve
 ```
 
+
 ## Calidad de datos
 
-El proyecto cuenta con ocho pruebas de unicidad y
-no nulidad sobre las claves de staging y marts.
+Se implementaron 19 pruebas automáticas:
 
-Resultado obtenido: 6 modelos y 8 pruebas ejecutados
-correctamente, sin errores ni advertencias.
+- 14 tests nativos: unique, not_null, accepted_values y relationships.
+- 3 tests de dbt-expectations: volumen, formato y rango.
+- 2 singular tests: estadísticas positivas de Pokémon y consistencia de las métricas de ventas.
+
+## Resultados de ejecución
+
+dbt build ejecutó correctamente los 6 modelos
+y las 19 pruebas de calidad.
+
+Resultado: PASS=25 WARN=0 ERROR=0 SKIP=0 TOTAL=25
+
+## Evidencias
+
+La captura del DAG actualizado se encuentra en la misma carpeta del proyecto como CAPTURA_DAG_CLASE6.png.
+
+
